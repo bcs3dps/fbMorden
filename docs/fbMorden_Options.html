@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fbMorden -- every option, and what it looks like</title>
+<style>
+
+body { font-family: Arial, sans-serif; font-size: 11pt; margin: 1in;
+       line-height: 1.4; max-width: 7.5in; color: #1a1a1a; }
+h1 { font-size: 18pt; color: #1a1a1a; border-bottom: 2px solid #333;
+     padding-bottom: 4pt; margin-top: 24pt; }
+h1:first-child { margin-top: 0; }
+h2 { font-size: 14pt; color: #1a1a1a; margin-top: 22pt;
+     border-bottom: 1px solid #999; padding-bottom: 2pt; }
+h3 { font-size: 12pt; color: #333; margin-top: 16pt; }
+h4 { font-size: 11pt; color: #333; margin-top: 12pt; margin-bottom: 4pt; }
+p  { margin: 6pt 0; }
+pre { background-color: #f0f0f0; border: 1px solid #ccc; padding: 8pt;
+      font-family: Consolas, monospace; font-size: 9.5pt; white-space: pre;
+      overflow-x: auto; line-height: 1.25; }
+code { font-family: Consolas, monospace; font-size: 10pt;
+       background-color: #f0f0f0; padding: 1pt 3pt; border-radius: 2px; }
+pre code { background-color: transparent; padding: 0; font-size: 9.5pt; }
+p.note, div.note { background-color: #fff3cd; border-left: 4px solid #ffc107;
+                   padding: 6pt 10pt; margin: 8pt 0; }
+p.important, div.important { background-color: #f8d7da;
+                             border-left: 4px solid #dc3545;
+                             padding: 6pt 10pt; margin: 8pt 0; }
+p.summary, div.summary { background-color: #d1ecf1;
+                         border-left: 4px solid #0c5460;
+                         padding: 6pt 10pt; margin: 8pt 0; }
+ul, ol { margin-top: 4pt; margin-bottom: 8pt; }
+li { margin-bottom: 4pt; }
+li > ul, li > ol { margin-top: 4pt; margin-bottom: 4pt; }
+/* Indented outline body. Use in markdown as:
+   <div class="indent" markdown="1"> ...markdown incl. code fences... </div>
+   (the md_in_html extension processes markdown inside the div). */
+div.indent { margin: 4pt 0 8pt 2em; }
+div.indent > :first-child { margin-top: 0; }
+div.indent > :last-child  { margin-bottom: 0; }
+table { border-collapse: collapse; margin: 10pt 0; width: 100%; }
+td, th { border: 1px solid #999; padding: 4pt 8pt; font-size: 10pt;
+         vertical-align: top; }
+th { background-color: #e0e0e0; text-align: left; }
+tr:nth-child(even) td { background-color: #f7f7f7; }
+a  { color: #1e3a8a; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: none; border-top: 1px solid #999; margin: 16pt 0; }
+strong { color: #1a1a1a; }
+img { max-width: 100%; height: auto; }
+
+.doc-meta { color: #555; font-size: 10pt; margin-top: -6pt;
+            margin-bottom: 12pt; }
+.toc { background-color: #f7f7f7; border: 1px solid #ccc;
+       padding: 10pt 14pt; margin: 16pt 0 24pt; font-size: 10.5pt; }
+.toc h2 { font-size: 12pt; margin-top: 0; margin-bottom: 6pt; border: none;
+          color: #333; }
+.toc ul { margin: 0; padding-left: 20pt; }
+.toc li { margin-bottom: 2pt; }
+.toc a { color: #1e3a8a; }
+
+@media print {
+  body { margin: 0.75in; }
+  pre, table, div.note, div.important { page-break-inside: avoid; }
+  h1, h2, h3 { page-break-after: avoid; }
+}
+
+</style>
+</head>
+<body>
+<h1>fbMorden &ndash; every option, and what it looks like</h1>
+<div class="toc">
+<h2>Contents</h2>
+<ul>
+  <li><a href="#1-what-it-shows-and-how-many-buttons">1. What it shows, and how many buttons</a></li>
+  <li><a href="#2-waiting-and-the-answer">2. Waiting, and the answer</a></li>
+  <li><a href="#3-the-look-themes">3. The look: themes</a></li>
+  <li><a href="#4-the-look-colors">4. The look: colors</a></li>
+  <li><a href="#5-the-look-button-shapes">5. The look: button shapes</a></li>
+  <li><a href="#6-images-and-art">6. Images and art</a></li>
+  <li><a href="#7-the-panel-and-the-touchscreen">7. The panel and the touchscreen</a></li>
+  <li><a href="#8-everything-else">8. Everything else</a></li>
+</ul>
+</div>
+<p>Every command-line option fbMorden takes, grouped by what it does, with
+pictures of the prompt as fbMorden draws it. The pictures are fbMorden&rsquo;s own
+output at the Centauri 2&rsquo;s panel size (532x300), taken from its test renders;
+they are in <code>images/</code> beside this document.</p>
+<pre><code>fbmorden [options] [&quot;message&quot;] [&quot;button1&quot;] [&quot;button2&quot;] [&quot;button3&quot;]
+</code></pre>
+<p>The message and one to three button labels are the positional words, after
+the options (or after <code>--</code>, for a message that starts with <code>-</code>).</p>
+<hr />
+<h2 id="1-what-it-shows-and-how-many-buttons">1. What it shows, and how many buttons</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--buttons N</code></td>
+<td>active buttons / touch regions, 1 to 3. Default: the number of labels given; required when no labels are given (a pre-drawn form)</td>
+</tr>
+</tbody>
+</table>
+<p>The buttons are one row along the bottom, at positions fixed by the panel&rsquo;s
+size and the button count, so a form image can be drawn to match them. An
+unlabelled button in a prompt fbMorden draws shows its number.</p>
+<h2 id="2-waiting-and-the-answer">2. Waiting, and the answer</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--timeout SEC</code></td>
+<td>seconds to wait, 5 to 3600 (default 30)</td>
+</tr>
+<tr>
+<td><code>--default LABEL\|N</code></td>
+<td>on a timeout, answer as if this button had been tapped</td>
+</tr>
+<tr>
+<td><code>--countdown</code></td>
+<td>show the time left, <code>M:SS</code>, in the top right corner, counting down each second</td>
+</tr>
+<tr>
+<td><code>--label</code></td>
+<td>print the chosen button&rsquo;s label instead of its number</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Exit</th>
+<th>Meaning</th>
+<th>stdout</th>
+<th>stdout with <code>--label</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>a button was chosen (a tap, or a timeout with <code>--default</code>)</td>
+<td>its number, <code>1</code> to <code>3</code></td>
+<td>its label, or its number if it has none</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td>the time ran out with no tap and no <code>--default</code>, or a signal ended the wait</td>
+<td><code>0</code></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>the panel or a PNG could not be used (or <code>--grab</code> was refused)</td>
+<td>empty</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>the command line was wrong; nothing was shown</td>
+<td>empty</td>
+<td>empty</td>
+</tr>
+</tbody>
+</table>
+<p><code>--countdown</code>: the digits sit in the top right corner, and the message moves
+down to clear their line.</p>
+<p><img alt="--countdown, 0:45 left" src="images/countdown.png" /></p>
+<h2 id="3-the-look-themes">3. The look: themes</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--theme NAME</code></td>
+<td><code>dark</code> (default), <code>light</code>, <code>contrast</code>, <code>slate</code>, <code>outline</code> or <code>lime</code></td>
+</tr>
+</tbody>
+</table>
+<p>A theme sets the six colors, the button style and the corner radius at once.
+Every option in sections 4 and 5 overrides its part of it, in whatever order
+the command line gives them.</p>
+<p><strong><code>dark</code></strong> &ndash; the default: blue rounded buttons on near-black.</p>
+<p><img alt="--theme dark" src="images/theme_dark.png" /></p>
+<p><strong><code>light</code></strong> &ndash; dark text on a pale page, for a bright room.</p>
+<p><img alt="--theme light" src="images/theme_light.png" /></p>
+<p><strong><code>contrast</code></strong> &ndash; white on black, square yellow buttons with black labels:
+readable from across a room.</p>
+<p><img alt="--theme contrast" src="images/theme_contrast.png" /></p>
+<p><strong><code>slate</code></strong> &ndash; gray buttons on a dark gray page, in the style of GrumpyScreen.</p>
+<p><img alt="--theme slate" src="images/theme_slate.png" /></p>
+<p><strong><code>outline</code></strong> &ndash; dark buttons ringed in blue on near-black, in the style of
+HelixScreen.</p>
+<p><img alt="--theme outline" src="images/theme_outline.png" /></p>
+<p><strong><code>lime</code></strong> &ndash; green, well-rounded buttons on black, in the style of the
+printer&rsquo;s own screen.</p>
+<p><img alt="--theme lime" src="images/theme_lime.png" /></p>
+<h2 id="4-the-look-colors">4. The look: colors</h2>
+<p>Each takes six hex digits, <code>RRGGBB</code>; a leading <code>#</code> is accepted (quote it in a
+shell).</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--color-bg RRGGBB</code></td>
+<td>the fill under everything</td>
+</tr>
+<tr>
+<td><code>--color-text RRGGBB</code></td>
+<td>the message</td>
+</tr>
+<tr>
+<td><code>--color-button RRGGBB</code></td>
+<td>a button fbMorden draws itself</td>
+</tr>
+<tr>
+<td><code>--color-button-pressed RRGGBB</code></td>
+<td>such a button held down (default: the button color darkened to 3/5)</td>
+</tr>
+<tr>
+<td><code>--color-label RRGGBB</code></td>
+<td>button text</td>
+</tr>
+<tr>
+<td><code>--color-countdown RRGGBB</code></td>
+<td>the countdown</td>
+</tr>
+<tr>
+<td><code>--button-color N=RRGGBB</code></td>
+<td>button N&rsquo;s own color, held down darkened; repeat for each button</td>
+</tr>
+</tbody>
+</table>
+<p><code>--button-color 1=2E7D32 --button-color 3=C62828</code> &ndash; green to go ahead, red to
+remove, the theme&rsquo;s blue between:</p>
+<p><img alt="per-button colors" src="images/button_colors.png" /></p>
+<h2 id="5-the-look-button-shapes">5. The look: button shapes</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--button-style STYLE</code></td>
+<td><code>flat</code> (square corners), <code>rounded</code>, <code>shaded</code> or <code>outline</code></td>
+</tr>
+<tr>
+<td><code>--button-radius PX</code></td>
+<td>the corner radius, 0 to 28</td>
+</tr>
+</tbody>
+</table>
+<p>These shape the buttons fbMorden draws itself; corners are antialiased.</p>
+<p><strong><code>rounded</code></strong> &ndash; the default style; here with the middle button held down,
+in the pressed color:</p>
+<p><img alt="rounded, button 2 held" src="images/flat3_pressed2.png" /></p>
+<p><strong><code>shaded</code></strong> &ndash; lighter at the top, darker at the bottom, inside a darker
+rim, so it stands proud; held down, the shading turns over:</p>
+<p><img alt="--button-style shaded" src="images/shaded.png" /></p>
+<p><strong><code>outline</code></strong> &ndash; a rim in the button color round a dark fill tinted toward
+it; held down, it fills with the color:</p>
+<p><img alt="--button-style outline" src="images/outline.png" /></p>
+<h2 id="6-images-and-art">6. Images and art</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--background PNG</code></td>
+<td>a full-panel image drawn first. With labels, fbMorden draws the message and labels over it; with no labels it is a pre-drawn form</td>
+</tr>
+<tr>
+<td><code>--button-frame PNG</code></td>
+<td>9-slice button art drawn under each label (a third of the image each way is the unscaled corner)</td>
+</tr>
+<tr>
+<td><code>--button-frame-pressed PNG</code></td>
+<td>9-slice art for a button held down (without it, a pressed button is darkened)</td>
+</tr>
+<tr>
+<td><code>--draw-buttons</code></td>
+<td>draw fbMorden&rsquo;s own buttons - the theme&rsquo;s style, the colors of sections 4 and 5 - over a <code>--background</code> that has no buttons of its own</td>
+</tr>
+</tbody>
+</table>
+<p><code>--background examples/bg-starfield.png --draw-buttons --button-color 1=2E7D32 --button-color 3=C62828</code>:</p>
+<p><img alt="drawn buttons over the starfield" src="images/example_starfield_drawn.png" /></p>
+<p>Three ways to draw a prompt:</p>
+<ul>
+<li><strong>Drawn:</strong> a message and labels, buttons in the theme&rsquo;s style and colors.</li>
+<li><strong>Labels over art:</strong> <code>--background</code> with labels; with <code>--button-frame</code> the
+  frames are drawn too, else the background supplies the buttons and only
+  the text is drawn.</li>
+<li><strong>Pre-drawn form:</strong> <code>--background form.png --buttons N</code> and no labels;
+  nothing is drawn over the image (but the countdown, with <code>--countdown</code>),
+  and fbMorden only makes the touch regions and darkens a button while it is
+  held.</li>
+</ul>
+<p>The sample art in <code>examples/</code>:</p>
+<p><code>--background examples/bg-starfield.png --button-frame examples/frame-glass.png --button-frame-pressed examples/frame-glass-pressed.png</code></p>
+<p><img alt="starfield and glass frames" src="images/example_starfield_glass.png" /></p>
+<p><code>--background examples/bg-gradient.png --button-frame examples/frame-pill.png --button-frame-pressed examples/frame-pill-pressed.png</code></p>
+<p><img alt="gradient and pill frames" src="images/example_gradient_pill.png" /></p>
+<p><code>--background examples/bg-starfield.png --button-frame examples/frame-outline.png --button-frame-pressed examples/frame-outline-pressed.png --countdown</code>
+&ndash; the middle button held down:</p>
+<p><img alt="starfield and outline frames, a countdown, button 2 held" src="images/example_starfield_outline.png" /></p>
+<h2 id="7-the-panel-and-the-touchscreen">7. The panel and the touchscreen</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--fb PATH</code></td>
+<td>framebuffer device (default <code>/dev/fb0</code>; Linux boards)</td>
+</tr>
+<tr>
+<td><code>--input PATH</code></td>
+<td>touchscreen event node (default: autodetect; Linux boards)</td>
+</tr>
+<tr>
+<td><code>--rotate 0\|90\|180\|270</code></td>
+<td>touch rotation for a panel mounted turned (Linux boards)</td>
+</tr>
+<tr>
+<td><code>--grab</code></td>
+<td>take the touchscreen exclusively while the prompt is up, so a program still running underneath does not also act on the taps; if another program already holds it, exit <code>2</code> at once (Linux boards)</td>
+</tr>
+<tr>
+<td><code>--window WxH</code></td>
+<td>the windows board&rsquo;s window size, 64 to 4096 each way (default <code>532x300</code>); ignored, with a warning, on a Linux board</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-everything-else">8. Everything else</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--verbose</code></td>
+<td>diagnostic lines on stderr</td>
+</tr>
+<tr>
+<td><code>--version</code></td>
+<td>print the version and the board, and exit</td>
+</tr>
+<tr>
+<td><code>--help</code>, <code>-h</code></td>
+<td>print the usage summary and exit</td>
+</tr>
+<tr>
+<td><code>--</code></td>
+<td>end of options (for a message that starts with <code>-</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Everything fbMorden logs goes to stderr, so <code>choice=$(fbmorden ...)</code> captures
+the answer alone.</p>
+</body>
+</html>

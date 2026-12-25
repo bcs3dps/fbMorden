@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fbMorden</title>
+<style>
+
+body { font-family: Arial, sans-serif; font-size: 11pt; margin: 1in;
+       line-height: 1.4; max-width: 7.5in; color: #1a1a1a; }
+h1 { font-size: 18pt; color: #1a1a1a; border-bottom: 2px solid #333;
+     padding-bottom: 4pt; margin-top: 24pt; }
+h1:first-child { margin-top: 0; }
+h2 { font-size: 14pt; color: #1a1a1a; margin-top: 22pt;
+     border-bottom: 1px solid #999; padding-bottom: 2pt; }
+h3 { font-size: 12pt; color: #333; margin-top: 16pt; }
+h4 { font-size: 11pt; color: #333; margin-top: 12pt; margin-bottom: 4pt; }
+p  { margin: 6pt 0; }
+pre { background-color: #f0f0f0; border: 1px solid #ccc; padding: 8pt;
+      font-family: Consolas, monospace; font-size: 9.5pt; white-space: pre;
+      overflow-x: auto; line-height: 1.25; }
+code { font-family: Consolas, monospace; font-size: 10pt;
+       background-color: #f0f0f0; padding: 1pt 3pt; border-radius: 2px; }
+pre code { background-color: transparent; padding: 0; font-size: 9.5pt; }
+p.note, div.note { background-color: #fff3cd; border-left: 4px solid #ffc107;
+                   padding: 6pt 10pt; margin: 8pt 0; }
+p.important, div.important { background-color: #f8d7da;
+                             border-left: 4px solid #dc3545;
+                             padding: 6pt 10pt; margin: 8pt 0; }
+p.summary, div.summary { background-color: #d1ecf1;
+                         border-left: 4px solid #0c5460;
+                         padding: 6pt 10pt; margin: 8pt 0; }
+ul, ol { margin-top: 4pt; margin-bottom: 8pt; }
+li { margin-bottom: 4pt; }
+li > ul, li > ol { margin-top: 4pt; margin-bottom: 4pt; }
+/* Indented outline body. Use in markdown as:
+   <div class="indent" markdown="1"> ...markdown incl. code fences... </div>
+   (the md_in_html extension processes markdown inside the div). */
+div.indent { margin: 4pt 0 8pt 2em; }
+div.indent > :first-child { margin-top: 0; }
+div.indent > :last-child  { margin-bottom: 0; }
+table { border-collapse: collapse; margin: 10pt 0; width: 100%; }
+td, th { border: 1px solid #999; padding: 4pt 8pt; font-size: 10pt;
+         vertical-align: top; }
+th { background-color: #e0e0e0; text-align: left; }
+tr:nth-child(even) td { background-color: #f7f7f7; }
+a  { color: #1e3a8a; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: none; border-top: 1px solid #999; margin: 16pt 0; }
+strong { color: #1a1a1a; }
+img { max-width: 100%; height: auto; }
+
+.doc-meta { color: #555; font-size: 10pt; margin-top: -6pt;
+            margin-bottom: 12pt; }
+.toc { background-color: #f7f7f7; border: 1px solid #ccc;
+       padding: 10pt 14pt; margin: 16pt 0 24pt; font-size: 10.5pt; }
+.toc h2 { font-size: 12pt; margin-top: 0; margin-bottom: 6pt; border: none;
+          color: #333; }
+.toc ul { margin: 0; padding-left: 20pt; }
+.toc li { margin-bottom: 2pt; }
+.toc a { color: #1e3a8a; }
+
+@media print {
+  body { margin: 0.75in; }
+  pre, table, div.note, div.important { page-break-inside: avoid; }
+  h1, h2, h3 { page-break-after: avoid; }
+}
+
+</style>
+</head>
+<body>
+<h1>fbMorden</h1>
+<div class="toc">
+<h2>Contents</h2>
+<ul>
+  <li><a href="#quick-start">Quick start</a></li>
+  <li><a href="#which-binary">Which binary</a></li>
+  <li><a href="#command-line">Command line</a></li>
+  <li><a href="#what-it-tells-the-caller">What it tells the caller</a></li>
+  <li><a href="#layout">Layout</a></li>
+  <li><a href="#themes">Themes</a></li>
+  <li><a href="#example-art">Example art</a></li>
+  <li><a href="#images">Images</a></li>
+  <li><a href="#building">Building</a></li>
+  <li><a href="#files">Files</a></li>
+  <li><a href="#license">License</a></li>
+</ul>
+</div>
+<p><strong>A simple framebuffer utility that asks &ldquo;What do you want?&rdquo;</strong></p>
+<p>fbMorden puts a question on a touchscreen - a message and one to three
+buttons - waits for a tap or a timeout, tells the shell script that ran it
+which button was chosen, and gets out of the way. Think <code>whiptail</code> or
+<code>dialog</code>, for a touch panel with no keyboard, no desktop and no network: a
+boot menu on a 3D printer, a &ldquo;keep the new settings?&rdquo; check after an update,
+any yes / no / maybe a script needs to ask a person standing at the device.</p>
+<p>Pure C99, no threads, no network, no external libraries: one small static
+binary. It was made for the Allwinner sunxi (disp2) panel of the Elegoo
+Centauri 2 - 532x300, ARMv7-A hard-float - but reads the panel&rsquo;s size and
+pixel format from the driver, finds the touchscreen by itself, and takes the
+touch rotation as an option, so it runs on other Linux framebuffer panels too.</p>
+<p><strong>Using it</strong> - copy the binary for your device onto it and call it from a
+script; the quick start below, then the full command line, the answers it
+gives and the looks it offers. Every option is shown with pictures in
+<a href="docs/fbMorden_Options.md">docs/fbMorden_Options.md</a>. <strong>Building it</strong> - the Building section lists
+every tool, compiler and setting, for Windows, WSL or a Linux machine.</p>
+<h2 id="quick-start">Quick start</h2>
+<pre><code class="language-sh">choice=$(fbmorden --timeout 30 --default 2 --countdown \
+                  &quot;Start the new firmware?&quot; &quot;Yes&quot; &quot;No&quot;)
+case &quot;$choice&quot; in
+  1) start_new ;;           # Yes was tapped
+  *) start_old ;;           # No, or 30 s went by (the default, 2), or no panel
+esac
+</code></pre>
+<p>The prompt prints the number of the button chosen (<code>1</code> to <code>3</code>) and exits 0;
+on a timeout with no <code>--default</code> it prints <code>0</code> and exits 10. The panel is left
+blank when it is done.</p>
+<h2 id="which-binary">Which binary</h2>
+<p>Each binary is built for one <strong>board</strong>, and <code>fbmorden --version</code> names it:</p>
+<table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Binary</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sunxi</code></td>
+<td><code>fbmorden-sunxi</code></td>
+<td>the Elegoo Centauri 2&rsquo;s panel (static ARMv7-A; also its cache and backlight handling)</td>
+</tr>
+<tr>
+<td><code>generic</code></td>
+<td><code>fbmorden-native</code></td>
+<td>any plain Linux framebuffer and evdev touchscreen, built for the machine at hand</td>
+</tr>
+<tr>
+<td><code>windows</code></td>
+<td><code>fbmorden-windows.exe</code></td>
+<td>a test window on Windows, any size, the mouse as the finger: try a prompt or a form without a panel</td>
+</tr>
+</tbody>
+</table>
+<p>Ready-built <code>sunxi</code> and <code>windows</code> binaries are attached to each release, with
+the licenses that go with them. The <code>generic</code> one is built on the machine it
+is for (see Building).</p>
+<h2 id="command-line">Command line</h2>
+<pre><code>fbmorden [options] [&quot;message&quot;] [&quot;button1&quot;] [&quot;button2&quot;] [&quot;button3&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--buttons N</code></td>
+<td>active buttons / touch regions, 1 to 3. Default: the number of labels given; required when no labels are given (a pre-drawn form)</td>
+</tr>
+<tr>
+<td><code>--background PNG</code></td>
+<td>a full-panel image drawn first. With labels, the labels are drawn over it; with no labels it is a pre-drawn form holding its own buttons</td>
+</tr>
+<tr>
+<td><code>--button-frame PNG</code></td>
+<td>9-slice button art drawn under each label</td>
+</tr>
+<tr>
+<td><code>--button-frame-pressed PNG</code></td>
+<td>9-slice art for a button held down (without it, a pressed button is darkened)</td>
+</tr>
+<tr>
+<td><code>--timeout SEC</code></td>
+<td>seconds to wait, 5 to 3600 (default 30)</td>
+</tr>
+<tr>
+<td><code>--default LABEL\|N</code></td>
+<td>on a timeout, answer as if this button had been tapped</td>
+</tr>
+<tr>
+<td><code>--countdown</code></td>
+<td>show the time left, as <code>M:SS</code>, in the top right corner, counting down each second</td>
+</tr>
+<tr>
+<td><code>--theme NAME</code></td>
+<td>the look: <code>dark</code> (default), <code>light</code>, <code>contrast</code>, <code>slate</code>, <code>outline</code> or <code>lime</code> (see Themes); the options below override it</td>
+</tr>
+<tr>
+<td><code>--color-bg RRGGBB</code></td>
+<td>the fill under everything (six hex digits; a leading <code>#</code> is accepted)</td>
+</tr>
+<tr>
+<td><code>--color-text RRGGBB</code></td>
+<td>the message</td>
+</tr>
+<tr>
+<td><code>--color-button RRGGBB</code></td>
+<td>a button fbMorden draws itself</td>
+</tr>
+<tr>
+<td><code>--color-button-pressed RRGGBB</code></td>
+<td>such a button held down (default: the button color darkened)</td>
+</tr>
+<tr>
+<td><code>--color-label RRGGBB</code></td>
+<td>button text</td>
+</tr>
+<tr>
+<td><code>--color-countdown RRGGBB</code></td>
+<td>the countdown</td>
+</tr>
+<tr>
+<td><code>--button-color N=RRGGBB</code></td>
+<td>button N&rsquo;s own color, held down darkened; repeat for each button</td>
+</tr>
+<tr>
+<td><code>--button-style STYLE</code></td>
+<td><code>flat</code> (square), <code>rounded</code>, <code>shaded</code> (lit from above, with a rim) or <code>outline</code> (a dark fill ringed in the color)</td>
+</tr>
+<tr>
+<td><code>--button-radius PX</code></td>
+<td>the corner radius, 0 to 28</td>
+</tr>
+<tr>
+<td><code>--draw-buttons</code></td>
+<td>draw fbMorden&rsquo;s own buttons (style, colors, labels) over a <code>--background</code> that has none of its own, e.g. <code>--background examples/bg-starfield.png --draw-buttons --button-color 1=2E7D32 --button-color 3=C62828</code></td>
+</tr>
+<tr>
+<td><code>--label</code></td>
+<td>print the chosen button&rsquo;s label instead of its number (see below)</td>
+</tr>
+<tr>
+<td><code>--fb PATH</code></td>
+<td>framebuffer device (default <code>/dev/fb0</code>)</td>
+</tr>
+<tr>
+<td><code>--input PATH</code></td>
+<td>touchscreen event node (default: autodetect)</td>
+</tr>
+<tr>
+<td><code>--rotate 0\|90\|180\|270</code></td>
+<td>touch rotation for a panel mounted turned</td>
+</tr>
+<tr>
+<td><code>--grab</code></td>
+<td>take the touchscreen exclusively while the prompt is up, so a program still running underneath does not also act on the taps; if another program already holds it, exit <code>2</code> at once</td>
+</tr>
+<tr>
+<td><code>--window WxH</code></td>
+<td>the windows board&rsquo;s window size, 64 to 4096 each way (default <code>532x300</code>); ignored, with a warning, on a Linux board</td>
+</tr>
+<tr>
+<td><code>--verbose</code></td>
+<td>diagnostic lines on stderr</td>
+</tr>
+<tr>
+<td><code>--version</code></td>
+<td>print the version and exit</td>
+</tr>
+<tr>
+<td><code>--help</code>, <code>-h</code></td>
+<td>print the usage summary and exit</td>
+</tr>
+<tr>
+<td><code>--</code></td>
+<td>end of options (for a message that starts with <code>-</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-it-tells-the-caller">What it tells the caller</h2>
+<table>
+<thead>
+<tr>
+<th>Exit</th>
+<th>Meaning</th>
+<th>stdout</th>
+<th>stdout with <code>--label</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>a button was chosen (a tap, or a timeout with <code>--default</code>)</td>
+<td>its number, <code>1</code> to <code>3</code></td>
+<td>its label, or its number if it has no label</td>
+</tr>
+<tr>
+<td><code>10</code></td>
+<td>the time ran out with no tap and no <code>--default</code>, or a signal ended the wait (on the windows board: the window closed, or Ctrl+C)</td>
+<td><code>0</code></td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>the panel (framebuffer, touchscreen or window) or a PNG could not be used</td>
+<td>empty</td>
+<td>empty</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>the command line was wrong; nothing was shown</td>
+<td>empty</td>
+<td>empty</td>
+</tr>
+</tbody>
+</table>
+<p>A choice is a <strong>tap</strong>: a press and a release inside the same button. A
+finger that slides off before lifting chooses nothing, and a button is shown
+pressed only while the finger is still on it. A finger already on the panel
+when the prompt appears is ignored until it lifts. Everything the program logs
+goes to stderr, so <code>choice=$(fbmorden ...)</code> never captures a log line.</p>
+<pre><code class="language-sh">choice=$(fbmorden --timeout 30 --default 1 &quot;Start the service?&quot; &quot;Yes&quot; &quot;No&quot; &quot;Remove&quot;)
+case &quot;$choice&quot; in
+  1) start_it ;;              # Yes - also the 30 s default
+  2) leave_it ;;              # No
+  3) remove_it ;;             # Remove
+  *) leave_it ;;              # 0 (stopped) or empty (no panel): nothing chosen
+esac
+</code></pre>
+<p>With <code>--label</code> the same script would match <code>Yes</code>, <code>No</code> and <code>Remove</code> instead.</p>
+<p>Stopping whatever else draws on the panel before the prompt runs, and
+starting what comes after it, is the caller&rsquo;s job. The panel is left blank
+(opaque black) and lit, showing the same framebuffer page it showed when the
+prompt started, so a program that follows and never pans draws where it
+expects to. To show a prompt over a program that keeps running, use
+<code>--grab</code>.</p>
+<h2 id="layout">Layout</h2>
+<p>The buttons sit in one row along the bottom, at positions that depend only
+on the panel size and the button count, so a form can be drawn to match
+them. With <code>W</code>x<code>H</code> the panel size and <code>N</code> the button count:</p>
+<pre><code>row_y  = H - 16 - 56
+usable = W - 2*16 - (N-1)*12
+width  = usable / N              (the last button also takes the remainder)
+x(i)   = 16 + i * (width + 12)   for button i = 0 .. N-1;  height 56
+</code></pre>
+<p>On a 532x300 panel:</p>
+<table>
+<thead>
+<tr>
+<th>N</th>
+<th>Button rectangles (x, y, w, h)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>(16, 228, 500, 56)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>(16, 228, 244, 56); (272, 228, 244, 56)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>(16, 228, 158, 56); (186, 228, 158, 56); (356, 228, 160, 56)</td>
+</tr>
+</tbody>
+</table>
+<p>Text is drawn in the Montserrat typeface, anti-aliased, at one of four sizes
+built into the program (16, 24, 32 and 40 pixels). The message fills the area
+above the row, word-wrapped, centered, at the largest size that fits; a message
+too long even at the smallest size is cut, with a warning. Button labels share
+one size, the largest at which every label fits its button. Only printable
+ASCII can be shown; any other character is drawn as <code>?</code>.</p>
+<p>With <code>--countdown</code> the time left is drawn right-aligned in the top right
+corner, in the 24-pixel size, and redrawn each second (the last second shows
+<code>0:01</code>); the message area then starts below the countdown&rsquo;s line, so the
+message never runs under it. On a pre-drawn form the countdown is drawn over
+the image&rsquo;s own top right corner, so leave that corner plain.</p>
+<p>Three ways to draw a prompt:</p>
+<ul>
+<li><strong>Text:</strong> a message and labels; buttons drawn in the theme&rsquo;s style and
+  colors, or <code>--button-frame</code> art.
+  <code>fbmorden "Continue?" "Yes" "No"</code></li>
+<li><strong>Labels over a background:</strong> <code>--background</code> with labels; the image
+  supplies the buttons and fbMorden draws only the text on them.</li>
+<li><strong>Pre-drawn form:</strong> <code>--background form.png --buttons 3</code> and no labels; the
+  image already holds the message and the buttons, fbMorden makes the three
+  touch regions and prints the number tapped.</li>
+</ul>
+<h2 id="themes">Themes</h2>
+<p>A theme sets the six colors, the button style and the corner radius at once;
+any <code>--color-</code> or <code>--button-</code> option then overrides its part, whatever order
+they come in.</p>
+<table>
+<thead>
+<tr>
+<th>Theme</th>
+<th>Look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dark</code></td>
+<td>the default: blue rounded buttons on near-black</td>
+</tr>
+<tr>
+<td><code>light</code></td>
+<td>dark text on a pale page, for a bright room</td>
+</tr>
+<tr>
+<td><code>contrast</code></td>
+<td>white on black, square yellow buttons with black labels</td>
+</tr>
+<tr>
+<td><code>slate</code></td>
+<td>gray rounded buttons on a dark gray page, in the style of GrumpyScreen</td>
+</tr>
+<tr>
+<td><code>outline</code></td>
+<td>dark buttons ringed in blue on near-black, in the style of HelixScreen</td>
+</tr>
+<tr>
+<td><code>lime</code></td>
+<td>green, well-rounded buttons on black, in the style of the printer&rsquo;s own screen</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sh"># Green to go ahead, red to remove, the theme's blue between:
+fbmorden --button-color 1=2E7D32 --button-color 3=C62828 &quot;Start?&quot; &quot;Ours&quot; &quot;Stock&quot; &quot;Uninstall&quot;
+# The printer's own look, a gray Back beside a green Confirm:
+fbmorden --theme lime --button-color 1=3A3A3A &quot;Start our stack?&quot; &quot;Back&quot; &quot;Confirm&quot;
+</code></pre>
+<p>The colors and shapes apply to the buttons fbMorden draws itself: with no
+background, or over a background given <code>--draw-buttons</code>. Button art given
+with <code>--button-frame</code> is drawn as it is, and so is a background image.</p>
+<h2 id="example-art">Example art</h2>
+<p><code>examples/</code> holds sample images, made by a script so they are the same every
+time: two backgrounds sized for a 532x300 panel (<code>bg-gradient.png</code>,
+<code>bg-starfield.png</code>) and three pairs of 9-slice button frames with their
+pressed looks (<code>frame-glass</code>, a shaded blue button; <code>frame-outline</code>, a dark
+button ringed in blue; <code>frame-pill</code>, a well-rounded green one).</p>
+<pre><code class="language-sh">fbmorden --background examples/bg-starfield.png \
+         --button-frame examples/frame-glass.png \
+         --button-frame-pressed examples/frame-glass-pressed.png \
+         --countdown &quot;Start the printer stack?&quot; &quot;Ours&quot; &quot;Stock&quot; &quot;Uninstall&quot;
+</code></pre>
+<h2 id="images">Images</h2>
+<p>The PNG decoder is built in and reads the whole PNG specification:
+bit depths 1, 2, 4, 8 and 16; grayscale, RGB, palette, gray + alpha and
+RGBA; transparency (<code>tRNS</code>) in both of its forms; Adam7 interlacing. A
+damaged or illegal file is refused with a line on stderr naming what is
+wrong (exit 2), never guessed at. Images are alpha-blended over what lies
+beneath them; a 9-slice keeps a third of the frame image&rsquo;s width and height
+at each corner unscaled.</p>
+<h2 id="building">Building</h2>
+<p>There is no configure step, no makefile and nothing generated at build time
+(the font&rsquo;s tables, <code>src/fontdata.c</code>, are part of the source). Two scripts,
+each run from anywhere - it works from its own folder:</p>
+<ul>
+<li><strong><code>build.sh</code></strong> builds every board. It runs in WSL on Windows, or on any
+  Linux machine; it cross-compiles the windows board with mingw-w64.</li>
+<li><strong><code>build.bat</code></strong> is the Windows front door: it builds the windows board
+  itself, with a Windows <code>gcc</code>, and the Linux boards by running <code>build.sh</code>
+  through WSL.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Output</th>
+<th>Built by</th>
+<th>Compiler</th>
+<th>C library</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sunxi</code></td>
+<td><code>build/fbmorden-sunxi</code> (static ARMv7-A hard-float ELF)</td>
+<td><code>bash build.sh</code> or <code>bash build.sh sunxi</code>; <code>build.bat sunxi</code></td>
+<td><code>arm-linux-gnueabihf-gcc</code></td>
+<td>the armhf glibc, linked statically</td>
+</tr>
+<tr>
+<td><code>native</code></td>
+<td><code>build/fbmorden-native</code> (the generic board, for the build machine)</td>
+<td><code>bash build.sh native</code>; <code>build.bat native</code></td>
+<td>the host <code>gcc</code></td>
+<td>the host glibc, linked dynamically</td>
+</tr>
+<tr>
+<td><code>windows</code></td>
+<td><code>build\fbmorden-windows.exe</code> (the test window)</td>
+<td><code>build.bat windows</code> on Windows; <code>bash build.sh windows</code> on Linux</td>
+<td>MinGW-w64 <code>gcc</code> (x86_64) on Windows; <code>x86_64-w64-mingw32-gcc</code> on Linux</td>
+<td>the Windows C runtime (UCRT from WinLibs, <code>msvcrt.dll</code> from Linux&rsquo;s mingw-w64), MinGW&rsquo;s own libraries linked statically</td>
+</tr>
+</tbody>
+</table>
+<p><code>build.bat</code> with no argument (or <code>all</code>) builds all three, the windows board
+first; the first failure stops the rest. Every source file is named in the
+scripts, and a build prints no warnings.</p>
+<h3>In WSL or on a Linux machine: every board</h3>
+<p>Tested on Ubuntu 24.04 LTS (here under WSL 1; WSL 2 and a real Linux machine
+are the same). On Debian or Ubuntu, install:</p>
+<pre><code class="language-sh">sudo apt-get install gcc libc6-dev binutils \
+    gcc-arm-linux-gnueabihf libc6-dev-armhf-cross binutils-arm-linux-gnueabihf \
+    gcc-mingw-w64-x86-64 binutils-mingw-w64-x86-64 mingw-w64-x86-64-dev \
+    file
+</code></pre>
+<p>The three mingw-w64 packages are needed only for the windows board.</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>What it provides</th>
+<th>Version tested</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gcc</code>, <code>libc6-dev</code>, <code>binutils</code></td>
+<td>the host compiler, C library and <code>readelf</code> (the native board)</td>
+<td>gcc 13.3.0, glibc 2.39, binutils 2.42</td>
+</tr>
+<tr>
+<td><code>gcc-arm-linux-gnueabihf</code></td>
+<td><code>arm-linux-gnueabihf-gcc</code>, the ARM 32-bit hard-float cross compiler (sunxi); it pulls in <code>gcc-13-arm-linux-gnueabihf</code></td>
+<td>gcc 13.3.0</td>
+</tr>
+<tr>
+<td><code>libc6-dev-armhf-cross</code></td>
+<td>the armhf glibc, including the static <code>libc.a</code> the sunxi board links</td>
+<td>glibc 2.39</td>
+</tr>
+<tr>
+<td><code>binutils-arm-linux-gnueabihf</code></td>
+<td>the cross linker and <code>arm-linux-gnueabihf-readelf</code></td>
+<td>binutils 2.42</td>
+</tr>
+<tr>
+<td><code>gcc-mingw-w64-x86-64</code></td>
+<td><code>x86_64-w64-mingw32-gcc</code>, the 64-bit Windows cross compiler (windows); it pulls in the win32- and posix-threads variants, the win32 one the default</td>
+<td>gcc 13.2.0 (Ubuntu <code>13.2.0-6ubuntu1+26.1</code>)</td>
+</tr>
+<tr>
+<td><code>binutils-mingw-w64-x86-64</code></td>
+<td>the Windows cross linker and <code>x86_64-w64-mingw32-objdump</code></td>
+<td>binutils 2.41.90</td>
+</tr>
+<tr>
+<td><code>mingw-w64-x86-64-dev</code></td>
+<td>the Windows headers and the import libraries for GDI32, USER32 and KERNEL32</td>
+<td>mingw-w64 11.0.1</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>names what was built, in the post-build report</td>
+<td>5.45</td>
+</tr>
+</tbody>
+</table>
+<p><code>libc6-dev-armhf-cross</code> is only <em>recommended</em> by the compiler package, so a
+minimal install can leave it out - and without its <code>libc.a</code> the static sunxi
+link fails. Install it by name. On another distribution, any
+<code>arm-linux-gnueabihf</code> cross gcc with a static armhf glibc will do; only the
+package names differ.</p>
+<p>Then, from the fbMorden folder (or from anywhere, by path):</p>
+<pre><code class="language-sh">bash build.sh            # sunxi
+bash build.sh native     # the generic board
+bash build.sh windows    # the windows test window, cross-compiled
+</code></pre>
+<p>After building, <code>build.sh</code> prints <code>file</code>&rsquo;s description of the binary; for
+sunxi, its CPU architecture tags and any <code>NEEDED</code> (shared library) entries -
+there should be none; for windows, the DLLs it imports - Windows&rsquo; own only
+(GDI32, USER32, KERNEL32 and <code>msvcrt.dll</code>). It exits 0 when built, 2 for an unknown board, 3 when
+the compiler is missing, 4 when its folder or <code>build/</code> cannot be used, and the
+compiler&rsquo;s own code when the compile fails.</p>
+<h3>On Windows: the windows board natively, the others through WSL</h3>
+<ul>
+<li><strong>A MinGW-w64 <code>gcc</code> for x86_64 on <code>PATH</code>.</strong> Tested with WinLibs GCC 15.2.0
+  (POSIX threads, UCRT runtime, release r7), installed with
+  <code>winget install BrechtSanders.WinLibs.POSIX.UCRT</code>; its <code>mingw64\bin</code> folder
+  must be on <code>PATH</code>. The program it builds runs on Windows 10 and later (the
+  UCRT runtime is part of Windows from 10 on).</li>
+<li><strong>WSL, set up as above, as the default distribution</strong>, for the sunxi and
+  native boards: <code>build.bat</code> runs <code>wsl bash build.sh &lt;board&gt;</code> in its own
+  folder. (The mingw-w64 packages are not needed in WSL for this:
+  <code>build.bat</code> builds the windows board with the Windows <code>gcc</code>.)</li>
+</ul>
+<pre><code class="language-bat">build.bat              :: all three boards
+build.bat windows      :: the windows board only (needs no WSL)
+build.bat sunxi        :: through WSL
+build.bat native       :: through WSL
+</code></pre>
+<p><code>build.bat</code> stops a running <code>fbmorden-windows.exe</code> first, so the link can
+replace it. It exits 0 when every board asked for built, 1 when one failed or
+a tool it needs (<code>gcc</code> on <code>PATH</code>, or <code>wsl</code>) is missing, and 2 for an unknown
+board.</p>
+<h3>The compiler settings</h3>
+<p>Nothing is configured outside the scripts: no environment variable, no
+options file. The board named on the command line chooses everything.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>sunxi</th>
+<th>native</th>
+<th>windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Language and warnings (all boards)</td>
+<td><code>-std=c99 -pedantic -O2 -Wall -Wextra -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wdeclaration-after-statement -Wvla -Wpointer-arith</code></td>
+<td>the same</td>
+<td>the same</td>
+</tr>
+<tr>
+<td><code>-D_GNU_SOURCE</code> (the POSIX and Linux calls under strict C99)</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Board define</td>
+<td><code>-DFBM_BOARD_SUNXI</code></td>
+<td><code>-DFBM_BOARD_GENERIC</code></td>
+<td><code>-DFBM_BOARD_WINDOWS</code></td>
+</tr>
+<tr>
+<td>Compiler</td>
+<td><code>arm-linux-gnueabihf-gcc</code></td>
+<td><code>gcc</code></td>
+<td><code>gcc</code> (WinLibs) from <code>build.bat</code>; <code>x86_64-w64-mingw32-gcc</code> from <code>build.sh</code></td>
+</tr>
+<tr>
+<td>CPU</td>
+<td><code>-march=armv7-a -mfpu=neon-vfpv4 -mfloat-abi=hard</code></td>
+<td>the host&rsquo;s default</td>
+<td>the compiler&rsquo;s default (x86_64)</td>
+</tr>
+<tr>
+<td>Linking</td>
+<td><code>-static</code></td>
+<td>dynamic</td>
+<td><code>-static</code>, with <code>-lgdi32 -luser32 -lkernel32</code></td>
+</tr>
+<tr>
+<td>Sources</td>
+<td><code>main.c log.c pixfmt.c panel.c board.c framebuffer.c input.c font.c fontdata.c png.c form.c</code></td>
+<td>the same</td>
+<td>the same less <code>board.c</code>, <code>framebuffer.c</code> and <code>input.c</code> (Linux devices)</td>
+</tr>
+</tbody>
+</table>
+<p>The sunxi binary carries its whole C library, so it needs nothing on the panel
+but an ARMv7-A CPU with NEON (a Cortex-A7, as on the Allwinner R528) and a
+Linux kernel of 3.2 or later, which is what the glibc above requires.</p>
+<h2 id="files">Files</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/main.c</code></td>
+<td>the command line, the wait for a tap, the answer</td>
+</tr>
+<tr>
+<td><code>src/form.c</code>, <code>form.h</code></td>
+<td>the layout, the drawing, the hit test</td>
+</tr>
+<tr>
+<td><code>src/png.c</code>, <code>png.h</code></td>
+<td>the PNG decoder</td>
+</tr>
+<tr>
+<td><code>src/font.c</code>, <code>font.h</code></td>
+<td>measuring and drawing text, anti-aliased</td>
+</tr>
+<tr>
+<td><code>src/fontdata.c</code>, <code>fontdata.h</code></td>
+<td>the typeface&rsquo;s glyphs at the four sizes, generated from LVGL&rsquo;s Montserrat (<code>fontdata.c</code> is under the SIL Open Font License)</td>
+</tr>
+<tr>
+<td><code>src/panel.c</code>, <code>panel.h</code></td>
+<td>the program&rsquo;s one interface to the display, touch and waiting: the Linux framebuffer and touchscreen, or the Windows test window</td>
+</tr>
+<tr>
+<td><code>src/board.c</code>, <code>board.h</code></td>
+<td>what differs between Linux boards (on sunxi: the framebuffer&rsquo;s cache mode and the backlight)</td>
+</tr>
+<tr>
+<td><code>src/framebuffer.c</code>, <code>framebuffer.h</code></td>
+<td>the Linux framebuffer</td>
+</tr>
+<tr>
+<td><code>src/input.c</code>, <code>input.h</code></td>
+<td>the evdev touchscreen</td>
+</tr>
+<tr>
+<td><code>src/pixfmt.c</code>, <code>pixfmt.h</code></td>
+<td>pixel formats and conversion</td>
+</tr>
+<tr>
+<td><code>src/log.c</code>, <code>log.h</code></td>
+<td>error-only logging to stderr</td>
+</tr>
+<tr>
+<td><code>src/fbmorden.h</code></td>
+<td>shared definitions: exit codes, limits, the configuration</td>
+</tr>
+<tr>
+<td><code>build.bat</code></td>
+<td>the build, on Windows: every board</td>
+</tr>
+<tr>
+<td><code>build.sh</code></td>
+<td>the build on Linux or in WSL: every board</td>
+</tr>
+<tr>
+<td><code>LICENSE</code>, <code>GPL-2.0.txt</code></td>
+<td>the license</td>
+</tr>
+<tr>
+<td><code>OFL.txt</code></td>
+<td>the typeface&rsquo;s license</td>
+</tr>
+<tr>
+<td><code>docs/fbMorden_Options.md</code></td>
+<td>every option, with pictures (<code>fbMorden_Options.html</code> is the same document)</td>
+</tr>
+<tr>
+<td><code>examples/</code></td>
+<td>sample backgrounds and button frames</td>
+</tr>
+</tbody>
+</table>
+<h2 id="license">License</h2>
+<p>GPL-2.0-or-later. Copyright (c) 2026 B. C. Services. See <code>LICENSE</code> and
+<code>GPL-2.0.txt</code>.</p>
+<p>The typeface is not: <code>src/fontdata.c</code> holds the Montserrat Medium typeface,
+Copyright 2011 The Montserrat Project Authors
+(https://github.com/JulietaUla/Montserrat), licensed under the SIL Open Font
+License, Version 1.1 - see <code>OFL.txt</code>. A copy of fbMorden, source or binary,
+carries <code>OFL.txt</code> with it. <code>LICENSE</code> gives the permission, as a font
+exception, to build the typeface into the GPL program.</p>
+<p>The PNG decoder&rsquo;s pixel code derives from
+<a href="https://github.com/nothings/stb">stb_image</a> by Sean Barrett and its
+contributors (MIT or public domain), by way of our own
+<a href="https://github.com/bcs3dps/C-Sharp-Graphics-EncDec-Library">GraphicsEncDec library</a>;
+the notice is in <code>LICENSE</code>. The static <code>sunxi</code> binary contains the GNU C
+Library, under the LGPL, version 2.1 or later.</p>
+</body>
+</html>

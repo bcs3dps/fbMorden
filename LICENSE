@@ -1,0 +1,115 @@
+==============================================================================
+fbMorden -- a framebuffer touch prompt for Allwinner sunxi Linux panels
+SPDX-License-Identifier: GPL-2.0-or-later
+
+This LICENSE file applies to every source file, build script, and document
+in this directory tree, except the font data in src/fontdata.c and its
+license, OFL.txt (see "Third-party components" below).
+==============================================================================
+
+Copyright (c) 2026 B. C. Services
+
+This program is free software; you may redistribute it and/or modify it
+under the terms of the GNU General Public License as published by the
+Free Software Foundation; either version 2 of the License, or (at your
+option) any later version.  The full text is in GPL-2.0.txt beside this
+file.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+General Public License for more details.
+
+------------------------------------------------------------------------------
+GNU General Public License v2.0 or later
+------------------------------------------------------------------------------
+
+The full text of the GNU General Public License version 2.0 is in the
+sibling file `GPL-2.0.txt` within this same directory.  That text was
+fetched verbatim from the canonical source published by the Free
+Software Foundation:
+
+    https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
+
+The "or any later version" clause means: you may instead use the terms of
+any later version of the GPL published by the Free Software Foundation.
+
+------------------------------------------------------------------------------
+Third-party components
+------------------------------------------------------------------------------
+
+1. The typeface.  src/fontdata.c holds the Montserrat Medium typeface
+(version 7.200), Copyright 2011 The Montserrat Project Authors
+(https://github.com/JulietaUla/Montserrat), as glyph tables generated from
+LVGL's rasterized copy of it.  It is licensed under the SIL Open Font
+License, Version 1.1, whose full text, with that copyright notice, is in
+OFL.txt beside this file; it is not under the GNU General Public License.
+
+2. stb_image.  The pixel paths of the PNG decoder in src/png.c (the
+scanline filters, the Adam7 passes, and the expansion of packed, palette
+and transparent pixels) derive from stb_image.h v2.30 by Sean Barrett and
+its contributors (https://github.com/nothings/stb), by way of B. C.
+Services' own GraphicsEncDec library
+(https://github.com/bcs3dps/C-Sharp-Graphics-EncDec-Library), from whose
+C# decoder src/png.c was ported.  stb_image is offered under the MIT
+License or as public domain, at the user's choice.  Its MIT notice:
+
+    Copyright (c) 2017 Sean Barrett
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to
+    permit persons to whom the Software is furnished to do so, subject to
+    the following conditions:
+
+    The above copyright notice and this permission notice shall be included
+    in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+3. The C library in a static build.  No C library source is in this tree,
+but the sunxi binary is linked statically and so contains parts of the GNU
+C Library (https://www.gnu.org/software/libc/), Copyright (C) Free Software
+Foundation, Inc. and others, licensed under the GNU Lesser General Public
+License, version 2.1 or later.  A copy of that license goes with every
+ready-built sunxi binary.  This source tree and build.sh are what is needed
+to relink the program with another version of the library.
+
+4. The compiler's runtime in the windows binary.  Likewise not in this
+tree: the windows binary contains parts of the mingw-w64 runtime
+(https://www.mingw-w64.org), whose notices go with every ready-built
+windows binary, and any binary may contain parts of GCC's own support
+library, under the GCC Runtime Library Exception.
+
+Everything else in this tree was written for this program or for the
+GraphicsEncDec library, both B. C. Services' own.  The decoder's chunk
+layer is written from the PNG specification, and its DEFLATE inflater from
+RFCs 1950 and 1951.
+
+------------------------------------------------------------------------------
+Additional permission -- the font exception
+------------------------------------------------------------------------------
+
+As a special exception, B. C. Services, the copyright holder of fbMorden,
+gives permission to compile and link fbMorden together with the font data
+in src/fontdata.c, licensed under the SIL Open Font License, Version 1.1,
+and to distribute the resulting program in source or binary form, without
+that font data being subject to the GNU General Public License.  The font
+data remains under the SIL Open Font License alone, and OFL.txt is to be
+distributed with every copy of the program.
+
+If you modify fbMorden, you may extend this exception to your version, but
+you are not obliged to do so.  If you do not wish to do so, delete this
+exception statement from your version.
+
+------------------------------------------------------------------------------
+End of LICENSE
+------------------------------------------------------------------------------

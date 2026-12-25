@@ -1,0 +1,4 @@
+# Build output: everything build.sh and build.bat make.
+build/
+*.o
+*.exe
